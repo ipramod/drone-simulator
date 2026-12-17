@@ -72,6 +72,8 @@ function startRenderer(gl: WebGL2RenderingContext, canvas: HTMLCanvasElement, se
   const scene = createScene(session.craft, session.flight.location);
   const program = createProgram(gl);
   gl.useProgram(program);
+  const crashUniform = gl.getUniformLocation(program, "crash");
+  const brokenArms = gl.getUniformLocation(program, "brokenArms");
   const buffer = gl.createBuffer();
   gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
   gl.bufferData(gl.ARRAY_BUFFER, scene.data, gl.STATIC_DRAW);
@@ -111,6 +113,7 @@ function startRenderer(gl: WebGL2RenderingContext, canvas: HTMLCanvasElement, se
       gl.viewport(0, 0, width, h);
     } else if (
       session.paused ||
+      (lastFlight === session.flight && session.flight.crash?.settled) ||
       (lastFlight === session.flight &&
         session.flight.mode === "parked" &&
         !session.keys.size &&
@@ -124,7 +127,8 @@ function startRenderer(gl: WebGL2RenderingContext, canvas: HTMLCanvasElement, se
       return;
     }
     const state = frame(session, width / h, (now - last) / 1000);
-    lastFlight = session.flight.mode === "parked" ? session.flight : null;
+    const f = session.flight;
+    lastFlight = f.mode === "parked" || f.crash?.settled ? f : null;
     lastCamera = session.camera + session.time + session.weather;
     last = now;
     gl.uniform3fv(uniforms[0], state.eye);
@@ -132,6 +136,12 @@ function startRenderer(gl: WebGL2RenderingContext, canvas: HTMLCanvasElement, se
     gl.uniform4fv(uniforms[2], state.attitude);
     gl.uniform4fv(uniforms[3], state.view);
     gl.uniform4fv(uniforms[4], state.environment);
+    const impact = f.crash;
+    gl.uniform1i(brokenArms, impact?.brokenArms ?? 0);
+    if (impact) {
+      const clearance = impact.age > 0 && f.vy === 0 ? 0 : f.y - state.aircraft[3];
+      gl.uniform4f(crashUniform, impact.age, impact.startY - f.y, clearance, impact.speed);
+    } else gl.uniform4f(crashUniform, 0, 0, 0, 0);
     gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
     gl.drawArrays(gl.TRIANGLES, 0, scene.data.length / 7);
   }

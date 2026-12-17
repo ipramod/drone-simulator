@@ -69,19 +69,53 @@ Try **Metro** to fly between buildings and along the river, or **Indoor Room** f
 | Pitch · fly forward or backward | W / S         | Right stick up / down    |
 | Roll · slide left or right      | A / D         | Right stick left / right |
 
-Release the keys or center both sticks to hover. Open **Controls** to show or hide the flight guide and on-screen sticks.
+Press **B** or select **Brake** to stop more quickly in any control mode. Once the drone stops, the status reads **Hold active**. Stick movements and flight keys are ignored until you select **Release** or press **B** again. Center the sticks and release any movement keys before flying on.
+
+Hold interrupts autopilot, return home or a powered landing. You can still choose **Home** or **Land** while locked. The clock and battery keep running, and low battery can still trigger a return or landing.
 
 - **C** cycles through the cameras. **1–5** select Chase, FPV, Ground, Follow and Top.
 - **Esc** pauses or resumes the flight.
 - **H** starts the return home. **R** resets the drone on the pad.
 
-### Using a controller
+### Collisions and recovery
 
-Connect a gamepad or put your USB radio in joystick mode. With the simulator tab active, press a controller button and release it. A single standard gamepad connects automatically.
+Flying straight into a wall can break the rotors even at low speed. The motors cut out and the drone falls. Press **R**, select **Reset flight** or use your controller's takeoff button to return to the pad.
 
-For a radio or a custom layout, select **Set up** in the hangar. Choose the device, center both sticks and select **Set center**. Check the preview, use **Learn** to remap an axis and select **Use controller** to save the layout in this browser.
+You can slide past a wall if you're moving faster along it than into it and the speed into the wall is below 2 m/s. A downward impact at 4.5 m/s or more counts as a crash. These thresholds apply only to the simulator.
 
-If the device doesn't appear, check that your operating system sees it as a game controller. Open the simulator directly in a browser tab on localhost or HTTPS. The browser must expose at least four analog axes.
+### Control modes
+
+Choose a mode in the hangar or open **Controls** during a flight. The labels under the sticks show **Centered** when you let go and **Locked** when the brake has stopped the drone.
+
+- **Position Hold** is the default. Release both sticks to slow down and hold your position and altitude. In **Auto hover**, you can move either stick to fly again.
+- **Altitude Hold** keeps your height when you center the throttle. The drone levels out and coasts when you release the right stick. It drifts with the breeze outdoors.
+- **Manual (Acro)** uses simplified rate controls. The drone keeps its tilt when you center the right stick. Level it yourself and adjust the throttle to stay airborne.
+
+The outdoor maps simulate a steady 0.8 m/s breeze toward the east. The indoor room has still air. Stopping distance increases with speed, so leave room to slow down. The flight model approximates common control modes and assumes reliable positioning.
+
+### Using a drone transmitter
+
+1. Connect your transmitter with a USB data cable. Choose **Joystick** or **Simulator** mode on the transmitter. The simulator only reads controller inputs. You don't need to connect an aircraft.
+2. Open **Set up** in the hangar. Move a stick or press a button with the browser tab focused. Select your transmitter if more than one device appears.
+3. Put both sticks in the middle, including the throttle. Select **Calibrate sticks** and follow the four Mode 2 prompts. Return the stick to the middle after each movement.
+4. Check the preview. Use **Learn** to change an axis or **Set center** to correct a small offset. If the sticks drift, increase the dead zone slightly.
+5. Under **Buttons and switches**, select **Learn** beside an action, then press a button or flip a switch. For a two-position switch, flip it back and activate it again to repeat the action.
+6. Center both sticks and select **Use controller**. The browser saves your layout and can reconnect a single configured transmitter on the next visit.
+
+The transmitter or its simulator adapter must appear as a game controller with at least four analog axes. On Windows, press **Win + R**, enter `joy.cpl` and check that moving the sticks changes the readings. Use the simulator in its own browser tab on localhost or HTTPS.
+
+### Using a gamepad
+
+Connect your gamepad to your computer over USB or Bluetooth. Click inside the simulator tab, press a button and release it. A single gamepad with a standard browser mapping connects automatically. Center both sticks before takeoff.
+
+| Action | Xbox | PlayStation |
+| --- | --- | --- |
+| Start flying, take off or land | A | Cross (×) |
+| Brake or release | B | Circle |
+| Change camera | Y | Triangle |
+| Pause or resume | Menu | Options |
+
+If the controls differ, open **Set up** in the hangar. Check the stick preview and use **Buttons and switches** to change the bindings. You can also fly with the keyboard or on-screen sticks.
 
 ## Run a production build
 

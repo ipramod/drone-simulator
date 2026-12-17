@@ -5,9 +5,13 @@ import { clearInput, launch, newSession, tick, type Session } from "../src/sim/f
 import {
   bindAxis,
   bindButton,
+  calibrateRadio,
   createReader,
   defaults,
   detectAxis,
+  detectTrigger,
+  deviceInfo,
+  initialController,
   matches,
   profileKey,
   readSticks,
@@ -45,7 +49,7 @@ test("missing or blocked Gamepad API leaves keyboard and touch available", () =>
   advance(s, 1);
   s.keys.clear();
   s.touch.pitch = stickPosition(0, 1).y;
-  advance(s, 1);
+  advance(s, 1.5);
   assert.ok(s.flight.z < -5);
   clearInput(s);
   advance(s, 2);
@@ -54,7 +58,7 @@ test("missing or blocked Gamepad API leaves keyboard and touch available", () =>
 
 test("unplugging a device or reusing its slot cannot switch control to a different pad", () => {
   const pad = gamepad();
-  const selected = { index: pad.index, name: pad.id, key: profileKey(pad) };
+  const selected = deviceInfo(pad);
   const second = { ...pad, index: 2 };
   const source = { getGamepads: () => [null, pad, second] };
   const active = () => scanPads(source).pads.find((p) => matches(selected, p));
@@ -64,6 +68,15 @@ test("unplugging a device or reusing its slot cannot switch control to a differe
   pad.id = "Replacement";
   pad.connected = true;
   assert.equal(active(), undefined);
+});
+
+test("default actions use only available gamepad buttons and leave radio switches unassigned", () => {
+  const pad = gamepad();
+  assert.deepEqual(defaults(pad).buttons, { flight: 0, hold: 1, camera: 3, pause: 9 });
+  pad.buttons.length = 2;
+  assert.deepEqual(defaults(pad).buttons, { flight: 0, hold: 1, camera: -1, pause: -1 });
+  const radio = { ...pad, mapping: "" as const };
+  assert.deepEqual(defaults(radio).buttons, { flight: -1, hold: -1, camera: -1, pause: -1 });
 });
 
 test("standard mapping handles tiny drift, proportional travel and calibrated endpoints", () => {
@@ -96,6 +109,85 @@ test("a USB radio with no buttons can learn, invert and swap axes without confli
   assert.equal(readSticks(radio, remapped).yaw, 1);
   assert.equal(readSticks(radio, bindAxis(remapped, "yaw", 3)).yaw, -1);
   assert.equal(bindAxis(remapped, "roll", -6).axes.roll, -6);
+});
+
+test("guided radio setup learns channel order and direction, ignoring unused switches", () => {
+  const radio = { ...gamepad(), mapping: "" as const, axes: [0.08, 0, 0, 0, -1, 0], buttons: [] };
+  const wizard = calibrateRadio(radio, defaults(radio));
+  const move = (index: number, value: number) => {
+    radio.axes[index] = value;
+    return wizard(radio);
+  };
+  move(1, -1);
+  assert.match(wizard(radio).prompt, /middle/);
+  move(1, 0);
+  assert.match(move(1, 1).prompt, /already/);
+  move(1, 0);
+  move(5, 1);
+  move(5, 0);
+  move(0, -1);
+  move(0, 0.08);
+  move(2, -1);
+  const { profile } = move(2, 0);
+  assert.ok(profile);
+  assert.deepEqual(profile.axes, { throttle: -2, yaw: 6, pitch: -1, roll: -3 });
+  assert.deepEqual(readSticks(radio, profile), centered());
+  const reader = createReader(profile);
+  const s = newSession();
+  s.hit = () => false;
+  reader(radio, false);
+  radio.axes[1] = -1;
+  s.pad = reader(radio, false).sticks;
+  advance(s, 2);
+  radio.axes[1] = 0;
+  radio.axes[0] = -1;
+  s.pad = reader(radio, false).sticks;
+  advance(s, 1.5);
+  assert.ok(s.flight.z < -5 && s.flight.y > 3);
+});
+
+test("only a single standard gamepad or a previously configured radio connects automatically", () => {
+  const pad = gamepad();
+  const radio = { ...pad, mapping: "" as const, id: "USB Radio", buttons: [] };
+  const profile = bindAxis(defaults(radio), "pitch", -3);
+  const read = (key: string) => key === profileKey(radio) ? JSON.stringify(profile) : null;
+  assert.equal(initialController([pad, radio], read), undefined);
+  assert.equal(initialController([pad], read)?.key, profileKey(pad));
+  assert.equal(initialController([radio], () => null), undefined);
+  assert.deepEqual(initialController([radio], read)?.profile, profile);
+});
+
+test("a radio switch can operate Hold without interfering with the flight sticks", () => {
+  const radio = { ...gamepad(), mapping: "" as const, axes: [0, 0, 0, 0, 1], buttons: [] };
+  const profile = defaults(radio);
+  const start = [...radio.axes];
+  radio.axes[0] = 1;
+  assert.equal(detectTrigger(profile, start, [], radio), null);
+  radio.axes[4] = -1;
+  assert.equal(detectTrigger(profile, start, [], radio), "axis:-5");
+  const mapped = bindButton(profile, "hold", "axis:-5");
+  const read = createReader(mapped);
+  radio.axes[0] = 0;
+  assert.deepEqual(read(radio, false).pressed, []);
+  radio.axes[4] = 1;
+  read(radio, false);
+  radio.axes[4] = -1;
+  assert.deepEqual(read(radio, false).pressed, ["hold"]);
+  assert.deepEqual(read(radio, false).pressed, []);
+  assert.equal(bindAxis(mapped, "yaw", 5).buttons.hold, -1);
+});
+
+test("the standard B button brakes once per press and can be reassigned", () => {
+  const pad = gamepad();
+  const profile = defaults(pad);
+  const read = createReader(profile);
+  read(pad, false);
+  pad.axes[3] = -1;
+  pad.buttons[1].pressed = true;
+  assert.deepEqual(read(pad, false).pressed, ["hold"]);
+  assert.deepEqual(read(pad, false).pressed, []);
+  assert.equal(bindButton(profile, "camera", 1).buttons.hold, -1);
+  assert.equal(defaults(pad, true).buttons.hold, -1);
 });
 
 test("held buttons, remapping and paused input do not cause accidental takeoffs", () => {

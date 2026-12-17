@@ -8,7 +8,7 @@ import type { Aircraft } from "../sim/aircraft";
 
 export function createScene(craft: Aircraft, location: LocationId) {
   const { mesh, obstacles } = landscape(location);
-  const model = drone(craft);
+  const model = drone(craft, true);
   const data = new Float32Array(mesh.data.length + model.data.length);
   data.set(mesh.data);
   data.set(model.data, mesh.data.length);
@@ -24,7 +24,7 @@ export interface ViewProps {
 export function frame(session: Session, aspect: number, delta: number) {
   tick(session, delta);
   const f = session.flight,
-    fp = session.camera === "FPV";
+    fp = !f.crash && session.camera === "FPV";
   const floor = ground(f.x, f.z, f.location);
   const clearance = Math.max(0, f.y - floor);
   const tall = Math.max(0, Math.min(1, (1.18 - aspect) * 1.6));
@@ -75,11 +75,19 @@ export function frame(session: Session, aspect: number, delta: number) {
     eye = [f.x, f.y + 0.3 + back * 0.45, f.z + back];
     tilt = 0.42;
   }
+  if (f.crash) {
+    // Pull back from FPV and keep the wreck in view as it falls.
+    const shake = Math.exp(-11 * f.crash.age);
+    yaw = f.yaw + 0.045 * shake * Math.sin(86 * f.crash.age);
+    eye = [f.x + dx * factor, f.y + up * factor + 0.34 * (1 - factor), f.z + dz * factor];
+    tilt = Math.atan2(eye[1] - f.y - 0.1, back * factor);
+    zoom = 0.81;
+  }
   if (f.location === "indoor") {
     const edge = room.halfSize - 0.35;
     eye[0] = Math.max(-edge, Math.min(edge, eye[0]));
     eye[2] = Math.max(-edge, Math.min(edge, eye[2]));
-    if (session.camera === "Top") zoom = Math.min(1, (room.height - f.y - 0.65) / 9);
+    if (!f.crash && session.camera === "Top") zoom = Math.min(1, (room.height - f.y - 0.65) / 9);
     eye[1] = Math.min(eye[1], room.height - 0.35);
   }
   return {

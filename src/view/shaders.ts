@@ -9,6 +9,9 @@ in float kind;
 uniform vec3 eye;
 uniform vec4 aircraft;
 uniform vec4 attitude;
+// Seconds since impact, body drop, ground clearance and normal impact speed.
+uniform vec4 crash;
+uniform int brokenArms;
 uniform vec4 view;
 uniform vec4 environment;
 out vec3 col;
@@ -27,10 +30,29 @@ void main(){
       vec2 hub=sign(p.xz)*vec2(${armX},${armZ});
       p.xz=hub+turn(sign(hub.x*hub.y)*attitude.w+sign(hub.x)*.21+sign(hub.y)*.36)*(p.xz-hub);
     }
-    p.y-=.28;
-    p.xy=turn(attitude.z)*p.xy;
-    p.zy=turn(-attitude.y)*p.zy;
-    p.y+=.28;
+    float part=floor(fract(kind)*16.+.5);
+    if(part>0. && (brokenArms & (1 << (int(part)-1))) != 0){
+      // Rotate each complete arm around its motor, including blades and shadow.
+      vec2 side=vec2(mod(part-1.,2.)*2.-1.,part>2. ? 1. : -1.);
+      vec3 hub=vec3(side.x*${armX},.34,side.y*${armZ});
+      float t=crash.x;
+      float lift=1.1+.29*part;
+      float height=.34+crash.y+lift*t-4.905*t*t;
+      float travel=(1.-exp(-3.4*t))*min(1.12,.34+.062*crash.w);
+      float tumble=(1.-exp(-4.*t))*(3.+.83*part);
+      p-=hub;
+      p.xy=turn(side.x*tumble)*p.xy;
+      p.zy=turn(side.y*tumble*.7)*p.zy;
+      p.xz+=hub.xz+side*travel*vec2(.9,.7);
+      p.y+=max(.18-crash.z,height);
+      p.y=max(.018-crash.z,p.y);
+      col*=.74;
+    }else{
+      p.y-=.28;
+      p.xy=turn(attitude.z)*p.xy;
+      p.zy=turn(-attitude.y)*p.zy;
+      p.y+=.28;
+    }
     p.xz=turn(attitude.x)*p.xz;
     p+=aircraft.xyz;
     if(surface==7 || surface==8){
@@ -46,6 +68,10 @@ void main(){
   ray=p-eye;
   vec3 v=ray;
   v.xz=turn(-environment.x)*v.xz;
+  if(view.w>.5){
+    v.zy=turn(attitude.y)*v.zy;
+    v.xy=turn(-attitude.z)*v.xy;
+  }
   v.yz=turn(view.y)*v.yz;
   float depth=-v.z;
   float focal=min(1.86,2.25*view.x)*environment.y;

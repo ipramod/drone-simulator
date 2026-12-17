@@ -19,7 +19,7 @@ function Instruments({ stats }: { stats: Readings }) {
   const rows = [
     ["Altitude", stats.y.toFixed(1), "m"],
     ["Speed", stats.speed.toFixed(1), "m/s"],
-    ["Vertical", stats.vertical.toFixed(1), "m/s"],
+    ["Vertical", Math.abs(stats.vertical) < 0.05 ? "0.0" : stats.vertical.toFixed(1), "m/s"],
     ["Heading", String(stats.heading).padStart(3, "0"), "°"],
     ["Home", Math.hypot(stats.x, stats.z).toFixed(1), "m"],
     ["Distance", stats.distance.toFixed(1), "m"],
@@ -51,6 +51,7 @@ type Props = {
   sticks: boolean;
   message: string;
   reset: () => void;
+  hold: () => void;
   goHome: () => void;
   takeoff: () => void;
 };
@@ -61,6 +62,8 @@ function flightStatus(stats: Readings, paused: boolean, assisted: boolean) {
   if (stats.mode === "parked") return stats.elapsed ? "Landed" : "Ready to fly";
   if (stats.mode === "landing") return "Landing";
   if (assisted) return "Autopilot";
+  if (stats.holding) return stats.hovering ? "Hold active" : "Braking";
+  if (stats.hovering) return "Auto hover";
   return stats.mode === "launching" ? "Taking off" : "In flight";
 }
 
@@ -85,6 +88,7 @@ export function FlightHud({
   sticks,
   message,
   reset,
+  hold,
   goHome,
   takeoff,
 }: Props) {
@@ -93,9 +97,28 @@ export function FlightHud({
   const assisted = nav.pilot === "auto";
   const parked = stats.mode === "parked";
   const empty = stats.battery === 0;
+  if (stats.mode === "crashed") {
+    return (
+      <div className="crash-screen">
+        <section className="crash-report glass" aria-label="Crash report">
+          <div role="status">
+            <strong>Drone crashed</strong>
+              <span>
+                Impact {stats.impactSpeed < 0.1 ? "below 0.1" : `at ${stats.impactSpeed.toFixed(1)}`} m/s · Motors off
+              </span>
+          </div>
+          <button className="action" onClick={reset}>
+            <Icon name="reset" size={17} />
+            Reset flight <kbd>R</kbd>
+          </button>
+        </section>
+      </div>
+    );
+  }
   const [label, actionIcon] = flightAction(stats, assisted);
   const status = flightStatus(stats, paused, assisted);
   const warning =
+    (session.flight.waitingForCenter && !paused ? "Release keys and center both sticks" : "") ||
     (controller.waiting && !paused ? "Center both sticks to fly" : "") ||
     message ||
     stats.warning ||
@@ -106,7 +129,7 @@ export function FlightHud({
       <header className="flight-header">
         <div className="flight-title">
           <small>{locations[stats.location].name}</small>
-          <b>{nav.course ? "Checkpoint" : "Free flight"}</b>
+          <b>{nav.course ? "Checkpoint" : session.controlMode}</b>
         </div>
         <div className="cameras" aria-label="Camera angles">
           {cameras.map((name, i) => (
@@ -141,7 +164,9 @@ export function FlightHud({
       </header>
       <div className="flight-status glass">
         <i className={empty ? "low" : ""} />
-        {status}
+        <strong role="status" className={status === "Auto hover" || status === "Hold active" ? "hovering" : ""}>
+          {status}
+        </strong>
         <span>
           <i className={stats.battery <= 15 ? "battery low" : "battery"}>
             <b style={{ width: stats.battery + "%" }} />
@@ -190,11 +215,23 @@ export function FlightHud({
           <span>Home</span>
           <kbd>H</kbd>
         </button>
+        <button
+          className="glass hold-button"
+          disabled={empty || parked || stats.mode === "launching"}
+          title={stats.holding ? "Release hold (B)" : "Brake and hold (B)"}
+          aria-label={stats.holding ? "Release hold" : "Brake and hold"}
+          aria-pressed={stats.holding}
+          onClick={hold}
+        >
+          <Icon name="hold" size={16} />
+          <span>{stats.holding ? "Release" : "Brake"}</span>
+          <kbd>B</kbd>
+        </button>
       </div>
       <Instruments stats={stats} />
       <div className="dock">
         {warning && (
-          <span role="status" className="notice glass">
+          <span role="status" className={warning === "Obstacle detected" || warning === "Room wall" ? "notice glass contact" : "notice glass"}>
             {warning}
           </span>
         )}

@@ -34,7 +34,7 @@ function fuselage(m: Mesh, profile: number[][]) {
   previous.forEach((v, i) => m.tri([0, y, 0], v, previous[(i + 1) % previous.length], col));
 }
 
-export function drone(craft: Aircraft = fleet[0]) {
+export function drone(craft: Aircraft = fleet[0], markArms = false) {
   const m = new Mesh();
   const black = 0x202832,
     carbon = 0x303a46,
@@ -90,6 +90,7 @@ export function drone(craft: Aircraft = fleet[0]) {
         z = armZ * t;
       m.tube([s * 0.155, 0.245, 0.153 * t], [s * 0.243, 0.061, 0.196 * t], 0.033, 0.02, white, 6);
       m.tube([s * 0.243, 0.057, 0.176 * t], [s * 0.243, 0.057, 0.226 * t], 0.026, 0.026, carbon, 7);
+      const armStart = m.data.length;
       const p = (u: number): Point => [
         s * (0.104 + u * (armX - 0.104)),
         0.279 + u * 0.058,
@@ -131,12 +132,19 @@ export function drone(craft: Aircraft = fleet[0]) {
         m.quad(point(0.3, -0.026), point(0.327, -0.022), point(0.33, 0.018), point(0.309, 0.024), accent);
       }
       m.kind = shell;
+      if (markArms) {
+        // Keep the material in the integer part and tag each rigid arm assembly.
+        const part = 1 + (s > 0 ? 1 : 0) + (t > 0 ? 2 : 0);
+        for (let i = armStart + 6; i < m.data.length; i += 7) m.data[i] += part / 16;
+      }
     }
   }
   const end = m.data.length;
   for (let i = 0; i < end; i += 7) {
     const v = m.data;
-    v.push(v[i], v[i + 1], v[i + 2], 0.08, 0.1, 0.13, v[i + 6] === rotor ? bladeShadow : shadow);
+    const kind = Math.floor(v[i + 6]);
+    const part = v[i + 6] - kind;
+    v.push(v[i], v[i + 1], v[i + 2], 0.08, 0.1, 0.13, (kind === rotor ? bladeShadow : shadow) + part);
   }
   return m;
 }

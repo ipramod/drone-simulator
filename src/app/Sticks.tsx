@@ -27,6 +27,25 @@ const sides = [
   { label: "Right stick", vertical: "pitch", horizontal: "roll" },
 ] as const;
 
+function stickAction(session: Session, side: (typeof sides)[number], input: Sticks) {
+  const { flight, nav } = session;
+  const left = side.vertical === "throttle";
+  if (flight.mode === "parked") return "Idle";
+  if (nav.pilot === "auto") return "Auto";
+  if (flight.mode === "landing") return left ? "Descend" : "Auto";
+  if (flight.mode === "launching" && left) return "Climb";
+  if (flight.brake) return flight.hovering ? "Locked" : "Brake";
+
+  const x = input[side.horizontal];
+  const y = input[side.vertical];
+  if (Math.abs(x) > Math.abs(y)) {
+    if (left) return x > 0 ? "Yaw right" : "Yaw left";
+    return x > 0 ? "Roll right" : "Roll left";
+  }
+  if (y) return y > 0 ? hints[side.vertical].plus : hints[side.vertical].minus;
+  return "Centered";
+}
+
 function AxisHint({ name, value, keyboard }: { name: Channel; value: number; keyboard: boolean }) {
   const hint = hints[name];
   const vertical = name === "pitch" || name === "throttle";
@@ -181,7 +200,7 @@ export function FlightSticks({
     let last = centered();
     let frame = 0;
     function refresh() {
-      const current = pilotInput(session.keys, session.touch, session.pad);
+      const current = session.flight.brake ? centered() : pilotInput(session.keys, session.touch, session.pad);
       if (channels.some((key) => current[key] !== last[key])) {
         last = current;
         setInput(current);
@@ -193,16 +212,24 @@ export function FlightSticks({
   }, [session]);
   return (
     <div className={touch ? "flight-sticks touch" : "flight-sticks"}>
-      {sides.map((side) => (
-        <div className={guide ? "stick-group glass" : "stick-group"} key={side.label}>
-          {touch ? (
-            <TouchStick session={session} side={side} input={input} />
-          ) : (
-            <Dial x={input[side.horizontal]} y={input[side.vertical]} />
-          )}
-          {guide && <Legend side={side} input={input} keyboard={keyboard} />}
-        </div>
-      ))}
+      {sides.map((side) => {
+        const action = stickAction(session, side, input);
+        return (
+          <div className={guide ? "stick-group glass" : "stick-group"} key={side.label}>
+            <div className="stick-indicator">
+              {touch ? (
+                <TouchStick session={session} side={side} input={input} />
+              ) : (
+                <Dial x={input[side.horizontal]} y={input[side.vertical]} />
+              )}
+              <span className={action === "Locked" ? "stick-action hovering" : "stick-action"}>
+                {action}
+              </span>
+            </div>
+            {guide && <Legend side={side} input={input} keyboard={keyboard} />}
+          </div>
+        );
+      })}
     </div>
   );
 }

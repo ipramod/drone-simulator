@@ -497,6 +497,7 @@ h2 {
 }
 .controller-panel select,
 .profile-tools button,
+.trigger-row button,
 .mapping-row button {
   border-radius: 7px;
   border: 1px solid #ffffff2c;
@@ -508,11 +509,29 @@ h2 {
   width: 100%;
   margin-top: 10px;
 }
+.radio-setup {
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  margin-top: 12px;
+  padding: 12px;
+  background: #162534;
+}
+.controller-panel .radio-setup p {
+  margin: 0 0 8px;
+  font-size: 14px;
+}
+.radio-setup h3 {
+  margin: 0 0 12px;
+  color: var(--gold);
+}
+.radio-setup .home {
+  margin: 0;
+}
 .stick-preview,
 .profile-tools,
 .mapping-row,
 .deadzone,
-.button-map label {
+.trigger-row {
   display: flex;
   align-items: center;
   gap: 8px;
@@ -700,6 +719,8 @@ h2 {
   width: 23%;
 }
 .profile-tools button:hover,
+.trigger-row button:hover,
+.trigger-row button[aria-pressed="true"],
 .mapping-row button:hover,
 .mapping-row button[aria-pressed="true"] {
   background: #455975;
@@ -718,12 +739,16 @@ h2 {
 .button-map summary span {
   color: var(--gold);
 }
-.button-map label {
-  justify-content: space-between;
+.trigger-row {
+  font-size: 13px;
   padding-top: 9px;
 }
 .button-map select {
-  width: 43%;
+  width: 36%;
+  margin-left: auto;
+}
+.trigger-row button {
+  min-width: 60px;
 }
 @media (max-width: 440px) {
   .panel {

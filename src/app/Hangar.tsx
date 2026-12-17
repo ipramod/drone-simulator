@@ -1,20 +1,43 @@
 import { useEffect, useRef, useState } from "react";
 import { fleet, times, weather, type Aircraft, type Time, type Weather } from "../sim/aircraft";
 import { locations, type LocationId } from "../sim/locations";
+import { controlModes, type ControlMode } from "../sim/flight";
 import { preview } from "../view/preview";
 import type { Controller } from "./useController";
 import { Icon } from "./Icon";
 import { StickBasics } from "./Sticks";
 
 export type ModeChoice = "Free flight" | "Checkpoint" | "Autopilot";
-export type Setup = { location: LocationId; craft: Aircraft; time: Time; weather: Weather; mode: ModeChoice };
+export type Setup = {
+  location: LocationId;
+  craft: Aircraft;
+  time: Time;
+  weather: Weather;
+  mode: ModeChoice;
+  controlMode: ControlMode;
+};
 export const defaultSetup: Setup = {
   location: "metro",
   craft: fleet[0],
   time: "Midday",
   weather: "Clear",
   mode: "Free flight",
+  controlMode: "Position Hold",
 };
+
+export function ControlModeSelect({ setup, change }: { setup: Setup; change: (setup: Setup) => void }) {
+  return (
+    <label className="control-mode">
+      <span>Control mode</span>
+      <select
+        value={setup.controlMode}
+        onChange={(e) => change({ ...setup, controlMode: e.target.value as ControlMode })}
+      >
+        {controlModes.map((mode) => <option key={mode}>{mode}</option>)}
+      </select>
+    </label>
+  );
+}
 
 function Model({ craft, small = false }: { craft: Aircraft; small?: boolean }) {
   const ref = useRef<HTMLCanvasElement>(null);
@@ -213,6 +236,7 @@ export function Hangar({ setup, change, controller, open, start, fullscreen, ful
                 <option>Autopilot</option>
               </select>
             </label>
+            <ControlModeSelect setup={setup} change={change} />
             <p>
               {mode === "Free flight"
                 ? locations[setup.location].description
@@ -233,13 +257,13 @@ export function Hangar({ setup, change, controller, open, start, fullscreen, ful
                 {active
                   ? "Controller active"
                   : device
-                    ? "Controller detected"
+                    ? "Set up controller"
                     : issue
                       ? "Controller unavailable"
-                      : "Controller optional"}
+                      : "Connect controller"}
               </b>
               <small>
-                {device ? device.name : issue ? "Use keyboard or touch" : "Press a button to connect"}
+                {device ? device.name : issue ? "Use keyboard or touch" : "USB drone remote or gamepad"}
               </small>
             </span>
             <strong>{active ? "Edit" : "Set up"}</strong>

@@ -224,6 +224,22 @@
 .mission label + p {
   margin-top: 8px;
 }
+.mission .control-mode {
+  margin-top: 10px;
+}
+.panel .control-mode {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-block: 15px;
+  font-weight: 600;
+}
+.panel .control-mode select {
+  padding: 7px;
+  border-radius: 7px;
+  background: #233243;
+  border: 1px solid var(--line);
+}
 .places + .mission {
   margin-top: 10px;
 }

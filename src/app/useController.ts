@@ -2,9 +2,9 @@ import { useEffect, useEffectEvent, useRef, useState } from "react";
 import { centered } from "../sim/controls";
 import {
   createReader,
-  loadProfile,
+  deviceInfo,
+  initialController,
   matches,
-  profileKey,
   scanPads,
   type Action,
   type Device,
@@ -19,38 +19,35 @@ export function useController(session: Session, onAction: (action: Action) => vo
   const [issue, setIssue] = useState("");
   const [active, setActive] = useState<Selection | null>(null);
   const [waiting, setWaiting] = useState(false);
-  // Only pick a single standard gamepad on first detection. An explicit choice,
-  // disabling the controller or losing its connection always ends auto-selection.
+  // Never silently switch devices after a disconnect or an explicit choice.
   const autoSelect = useRef(true);
   const run = useEffectEvent(onAction);
-  const lost = useEffectEvent(onLoss);
+  const lost = useEffectEvent(() => {
+    disable();
+    onLoss();
+  });
 
   useEffect(() => {
-    let read = active && createReader(active.profile);
+    let read: ReturnType<typeof createReader> | undefined;
     let frame = 0;
     let previous = "";
     let closed = false;
     function disconnect() {
       if (closed) return;
       closed = true;
-      session.pad = centered();
-      setActive(null);
-      setWaiting(false);
       lost();
     }
     function refresh(event?: GamepadEvent) {
       const { pads, issue } = scanPads();
       setIssue(issue);
-      const next = pads.map((pad) => ({ index: pad.index, key: profileKey(pad), name: pad.id }));
+      const next = pads.map(deviceInfo);
       const signature = JSON.stringify(next);
       if (signature !== previous) {
         setDevices(next);
-        if (autoSelect.current && pads.length) {
+        if (autoSelect.current && pads.some((p) => p.axes.length >= 4)) {
           autoSelect.current = false;
-          const pad = pads[0];
-          if (!active && pads.length === 1 && pad.mapping === "standard" && pad.axes.length >= 4) {
-            setActive({ ...next[0], profile: loadProfile(pad) });
-          }
+          const selection = initialController(pads);
+          if (!active && selection) setActive(selection);
         }
         previous = signature;
       }
@@ -63,18 +60,19 @@ export function useController(session: Session, onAction: (action: Action) => vo
     }
     function blur() {
       session.pad = centered();
-      if (active) read = createReader(active.profile);
+      read = undefined;
     }
     function poll() {
-      if (!active || !read || closed) return;
+      if (!active || closed) return;
       if (!document.hidden && document.hasFocus()) {
         const pad = scanPads().pads.find((p) => matches(active, p));
         if (!pad) return disconnect();
+        read ??= createReader(active.profile);
         const sample = read(pad, session.paused);
         session.pad = sample.sticks;
         setWaiting(!sample.ready && !session.paused);
         for (const name of sample.pressed) run(name);
-      } else blur();
+      } else if (read) blur();
       frame = requestAnimationFrame(poll);
     }
     refresh();
