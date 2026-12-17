@@ -1,0 +1,15 @@
+node_modules
+.next
+out
+.npm-cache
+*.tsbuildinfo
+next-env.d.ts
+.env*
+*.log
+.DS_Store
+.vercel
+.idea/
+.vscode/
+coverage/
+*.pem
+Thumbs.db

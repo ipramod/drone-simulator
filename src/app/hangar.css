@@ -1,0 +1,739 @@
+.hangar {
+  --muted: #9eacbf;
+  --line: #ffffff1a;
+  --space: clamp(16px, 1.65vw, 32px);
+  display: grid;
+  grid-template: 64px minmax(0, 1fr) / clamp(330px, 25vw, 420px) minmax(0, 1fr);
+  height: 100%;
+  background: #101721;
+  touch-action: pan-y;
+}
+.hangar-header,
+.flight-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 22px;
+  grid-column: 1/-1;
+  background: #0e141e;
+  border-bottom: 1px solid var(--line);
+  z-index: 1;
+}
+.hangar-header h1,
+.hangar-header button,
+.flight-header button,
+.device-card,
+.stage-tag,
+.weather button,
+.section-label,
+.flight-tools button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.hangar-header h1 {
+  margin-right: auto;
+  letter-spacing: -0.6px;
+  font-size: 19px;
+  font-weight: 700;
+}
+.hangar-header h1 svg,
+.mission label span,
+.weather svg {
+  color: var(--gold);
+}
+.hangar-header button,
+.flight-header button {
+  padding: 0 12px;
+  height: 34px;
+  border-radius: 8px;
+  border: 1px solid #ffffff22;
+  color: #e1e9f3;
+  font-size: 13px;
+  font-weight: 550;
+}
+.hangar button:hover,
+.flight-header button:hover,
+.flight-tools button:hover {
+  background-color: #ffffff15;
+}
+.hangar .action:hover {
+  background-color: #ffda63;
+}
+.linked > svg,
+.linked b {
+  color: #63e8ad;
+}
+.hangar aside {
+  display: flex;
+  min-height: 0;
+  flex-direction: column;
+  border-right: 1px solid var(--line);
+  background: #131c28;
+}
+.setup-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: var(--space);
+  scrollbar-width: thin;
+}
+.hangar h2 {
+  font-size: 23px;
+  font-weight: 650;
+}
+.mission,
+.device-card {
+  background-color: #1c2736;
+  border: 1px solid #ffffff17;
+  border-radius: 13px;
+  padding: 15px;
+}
+.mission {
+  margin-top: 16px;
+}
+.mission label span,
+.section-label,
+.stage-tag,
+.flight-title small,
+.telemetry span,
+.specs span {
+  font-weight: 650;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 1.4px;
+}
+.hangar select {
+  display: block;
+  cursor: pointer;
+  background: transparent;
+  color: white;
+  width: 100%;
+  font-weight: 650;
+  font-size: 18px;
+  margin: 4px 0 10px -3px;
+  line-height: 1.6;
+}
+.hangar option {
+  background: #151c27;
+}
+.mission p {
+  margin: 0;
+  padding-top: 11px;
+  border-top: 1px solid var(--line);
+  font-size: 13px;
+  line-height: 1.5;
+  color: #c3ccda;
+}
+.section-label {
+  margin: clamp(18px, 3vh, 32px) 0 12px;
+  color: #b4bfd0;
+}
+.section-label::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: #ffffff18;
+}
+.device-card {
+  width: 100%;
+  padding: 13px 10px;
+  gap: 11px;
+  text-align: left;
+  font-size: 13px;
+}
+.device-card span {
+  min-width: 0;
+  flex: 1;
+}
+.device-card small {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  margin-top: 4px;
+  color: var(--muted);
+  font-size: 11px;
+}
+.device-card strong {
+  flex-shrink: 0;
+  font-weight: 600;
+  border: 1px solid #ffffff26;
+  border-radius: 7px;
+  padding: 7px 9px;
+  background: #ffffff06;
+}
+.choices {
+  display: flex;
+  gap: 8px;
+}
+.choices button {
+  position: relative;
+  padding: 4px 4px 9px;
+  flex: 1;
+  min-width: 0;
+  text-align: center;
+  font-size: 12px;
+  font-weight: 600;
+  border-radius: 10px;
+  border: 1px solid #ffffff1c;
+  background: #ffffff08;
+  color: #e0e6ef;
+}
+.choices button[aria-pressed="true"] {
+  background-color: #ffbe2512;
+  border-color: var(--gold);
+  box-shadow: inset 0 0 0 0.5px var(--gold);
+  color: var(--gold);
+}
+.places {
+  gap: 5px;
+}
+.places button {
+  padding: 4px 3px 7px;
+  font-size: clamp(11px, 0.83vw, 13px);
+}
+.section-label span {
+  color: var(--gold);
+  text-transform: none;
+  letter-spacing: 0.3px;
+}
+.places svg {
+  display: block;
+  width: 100%;
+  aspect-ratio: 100 / 52;
+  border-radius: 6px;
+  margin-bottom: 6px;
+}
+.places .alpine {
+  background: linear-gradient(#6eb6ea, #eaf9ff);
+}
+.places .metro {
+  background: linear-gradient(#716da4, #ffae6a);
+}
+.mission label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.hangar .mission select {
+  margin: 0 0 0 auto;
+  width: auto;
+  font-size: 15px;
+}
+.mission label + p {
+  margin-top: 8px;
+}
+.places + .mission {
+  margin-top: 10px;
+}
+.setup-scroll .section-label:first-of-type {
+  margin-top: 15px;
+}
+@media (max-width: 960px) {
+  .places button {
+    font-size: 10px;
+  }
+}
+.time-sky {
+  position: relative;
+  display: block;
+  height: clamp(28px, 4.65vh, 60px);
+  overflow: hidden;
+  border-radius: 6px;
+  background: linear-gradient(#67b2ed, #feeed7);
+  margin-bottom: 7px;
+}
+.time-sky.Morning {
+  background: linear-gradient(#b6bbd9, #ffd8a9);
+}
+.time-sky.Sunset {
+  background: linear-gradient(#765384, #ff9d57);
+}
+.time-sky.Night {
+  background: linear-gradient(#0c1735, #4f6196);
+}
+.time-sky svg {
+  position: absolute;
+  bottom: -2px;
+  left: 0;
+  width: 100%;
+  height: 52%;
+}
+.time-sky i {
+  width: 9px;
+  height: 9px;
+  position: absolute;
+  top: 19%;
+  right: 32%;
+  background: #fff4c9;
+  border-radius: 50%;
+  box-shadow: 0 0 10px #ffdc92;
+}
+.time-sky.Morning i,
+.time-sky.Sunset i {
+  top: 53%;
+  right: 50%;
+}
+.time-sky.Night i {
+  box-shadow: -3px 1px #fff;
+  background: transparent;
+}
+.weather button {
+  justify-content: center;
+  padding: 13px 0;
+  gap: 6px;
+}
+.launch {
+  padding: 17px var(--space);
+  text-align: center;
+  background: #101823;
+  border-top: 1px solid var(--line);
+}
+.launch button {
+  width: 100%;
+  border-radius: 10px;
+}
+.showroom {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  min-width: 0;
+}
+.stage {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background: #171f2d;
+  container-type: size;
+}
+.hangar-bg {
+  position: absolute;
+  inset: -1% -1% 42%;
+  background: url(/hangar.svg) center / 100% 100%;
+  filter: blur(3px);
+  transition:
+    filter 0.4s,
+    opacity 0.4s;
+}
+.Morning .hangar-bg {
+  filter: blur(3px) saturate(0.7) hue-rotate(-22deg);
+}
+.Sunset .hangar-bg {
+  filter: blur(3px) sepia(0.5) saturate(2) hue-rotate(-24deg);
+}
+.Night .hangar-bg {
+  filter: blur(4px) brightness(0.52) sepia(0.75) hue-rotate(173deg) saturate(2.5);
+}
+.stage::before,
+.stage::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.stage::before {
+  z-index: 1;
+  background: radial-gradient(ellipse, transparent 35%, #050d1a8a 100%);
+}
+.stage.Haze::after {
+  background: #ffdfa944;
+}
+.stage.Fog::after {
+  background: #d6e1ed9e;
+}
+.worktop {
+  position: absolute;
+  z-index: 1;
+  inset: 57% 0 0;
+  background:
+    linear-gradient(transparent 7%, #0b121ccf 58%, #0c141f 95%),
+    repeating-linear-gradient(178deg, #fff1 0 1px, transparent 1px 4px),
+    linear-gradient(105deg, #494851, #927763 26%, #474852 70%, #282f40);
+  border-top: 2px solid #ffffff42;
+}
+.model {
+  width: min(85cqw, 137cqh);
+  aspect-ratio: 2;
+  position: absolute;
+  left: 50%;
+  top: 43%;
+  transform: translate(-50%, -50%);
+  z-index: 2;
+}
+.model canvas {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  cursor: grab;
+  touch-action: none;
+  filter: drop-shadow(0 3px 1px #0b0e1730);
+}
+.model canvas:active {
+  cursor: grabbing;
+}
+.plinth {
+  position: absolute;
+  inset: 51% -6% -3%;
+  border-radius: 50%;
+  box-shadow:
+    0 5px 0 #151f28,
+    0 7px 0 #466070,
+    0 15px 0 #101824,
+    0 23px 19px #02060bd4;
+  background: radial-gradient(
+    ellipse,
+    #394455 0%,
+    #667584 54%,
+    #344250 62%,
+    #23313e 68%,
+    #697077 69%,
+    #101821 70%
+  );
+  border: 2px solid #e1ecf465;
+}
+.plinth::before,
+.plinth::after,
+.plinth i {
+  position: absolute;
+  content: "";
+  border-radius: 50%;
+}
+.plinth::before {
+  inset: 6% 5%;
+  background: repeating-conic-gradient(#fff9 0deg 0.3deg, transparent 0.3deg 5deg);
+  mask-image: radial-gradient(ellipse, #0000 65%, #000 65.5%, #000 70%, #0000 70.5%);
+}
+.plinth::after {
+  inset: 11% 10%;
+  border: 3px solid #ffbd39;
+}
+.plinth i {
+  inset: 5% 20% 24%;
+  background: radial-gradient(ellipse, #0a1019 10%, #1319259e 38%, transparent 70%);
+}
+.stage-tag {
+  position: absolute;
+  z-index: 3;
+  right: var(--space);
+  top: var(--space);
+  padding: 8px 13px;
+  border-radius: 22px;
+  color: #fff;
+  background: #121b27be;
+  border: 1px solid #ffffff24;
+  font-size: 10px;
+}
+
+.specs {
+  position: absolute;
+  z-index: 3;
+  inset: auto 0 0;
+  background: linear-gradient(transparent, #0c141fe0 45%, #0c141f);
+  padding: 7cqh 0 4cqh;
+  pointer-events: none;
+  text-align: center;
+}
+.specs h2 {
+  font-size: clamp(24px, 5.4cqh, 48px);
+  letter-spacing: -1.2px;
+  text-shadow: 0 1px 10px #05101d;
+}
+.specs div {
+  display: flex;
+  justify-content: center;
+  margin-top: 2.3cqh;
+}
+.specs span {
+  color: #adc0d2;
+  width: clamp(100px, 16%, 178px);
+  font-size: 10px;
+}
+.specs span + span {
+  border-left: 1px solid #ffffff24;
+}
+.specs b {
+  display: block;
+  color: var(--gold);
+  font-size: clamp(15px, 2.65cqh, 21px);
+  margin-top: 5px;
+  letter-spacing: 0;
+}
+.specs small {
+  font-size: 12px;
+  text-transform: none;
+  font-weight: 500;
+}
+.fleet {
+  padding: 15px var(--space) 19px;
+  border-top: 1px solid #ffffff1f;
+}
+.fleet h3 {
+  font-size: 15px;
+  font-weight: 630;
+  margin-bottom: 12px;
+}
+.fleet .choices {
+  gap: clamp(8px, 1vw, 17px);
+}
+.fleet button {
+  padding: 5px 6px 12px;
+  background: radial-gradient(ellipse at 50% 30%, #ffffff0f, transparent 74%), #192331;
+  border-radius: 13px;
+  font-size: 14px;
+}
+.fleet button > svg {
+  position: absolute;
+  top: 9px;
+  right: 9px;
+  border-radius: 50%;
+  color: #111925;
+  background: var(--gold);
+  padding: 2px;
+}
+.fleet canvas {
+  display: block;
+  height: clamp(58px, 10vh, 122px);
+  width: 100%;
+  object-fit: contain;
+  filter: drop-shadow(0 8px 4px #0008);
+}
+.fleet small {
+  display: block;
+  color: var(--muted);
+  margin-top: 3px;
+  font-size: 12px;
+  font-weight: 450;
+}
+@media (max-height: 800px) {
+  .hangar {
+    grid-template-rows: 53px minmax(0, 1fr);
+    --space: 16px;
+  }
+  .hangar .section-label {
+    margin: 16px 0 9px;
+  }
+  .mission {
+    margin-top: 10px;
+    padding: 12px;
+  }
+  .mission p {
+    padding-top: 7px;
+  }
+  .device-card {
+    padding: 10px;
+  }
+  .launch {
+    padding-block: 12px;
+  }
+  .launch button {
+    height: 44px;
+  }
+  .fleet {
+    padding-block: 11px;
+  }
+  .fleet h3 {
+    margin-bottom: 8px;
+  }
+  .fleet canvas {
+    height: 9vh;
+  }
+  .fleet button {
+    padding-block: 3px 9px;
+  }
+}
+@media (max-width: 960px), (max-height: 600px) {
+  .hangar {
+    grid-template-columns: 302px minmax(0, 1fr);
+    --space: 12px;
+  }
+  .fleet .choices {
+    gap: 6px;
+  }
+  .fleet button {
+    font-size: 12px;
+  }
+  .fleet small {
+    font-size: 10px;
+  }
+  .fleet button > svg {
+    top: 4px;
+    right: 4px;
+  }
+  .hangar-header {
+    padding: 0 12px;
+  }
+}
+@media (max-width: 740px) and (min-height: 541px), (max-width: 620px) {
+  .hangar {
+    display: flex;
+    flex-direction: column;
+    overflow-y: auto;
+    padding-bottom: 91px;
+    --space: 14px;
+  }
+  .hangar-header {
+    flex: none;
+    height: 53px;
+    gap: 6px;
+    padding-inline: 10px;
+  }
+  .hangar-header h1 {
+    margin-right: auto;
+    font-size: 16px;
+  }
+  .hangar-header button {
+    font-size: 12px;
+    padding: 0 8px;
+  }
+  .hangar-header button:last-child {
+    display: none;
+  }
+  .showroom {
+    flex: none;
+    order: 1;
+    grid-template-rows: clamp(245px, 37dvh, 395px) auto;
+  }
+  .stage-tag {
+    font-size: 9px;
+    padding: 5px 9px;
+    top: 9px;
+  }
+  .specs {
+    padding-bottom: 8px;
+  }
+  .specs h2 {
+    font-size: 21px;
+  }
+  .specs span {
+    font-size: 9px;
+  }
+  .specs b {
+    margin-top: 2px;
+  }
+  .fleet {
+    padding: 9px;
+  }
+  .fleet h3 {
+    display: none;
+  }
+  .fleet button {
+    font-size: 11px;
+    padding: 3px 1px 7px;
+    border-radius: 8px;
+  }
+  .fleet canvas {
+    height: 47px;
+  }
+  .fleet small {
+    font-size: 10px;
+  }
+  .fleet button > svg {
+    width: 11px;
+    height: 11px;
+  }
+  .hangar aside {
+    order: 2;
+    flex: none;
+    border: 0;
+  }
+  .setup-scroll {
+    overflow: visible;
+    padding: 10px 15px 20px;
+  }
+  .setup-scroll h2 {
+    display: none;
+  }
+  .mission {
+    margin-top: 0;
+    padding: 10px 14px;
+  }
+  .mission p {
+    display: none;
+  }
+  .mission label {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .mission select {
+    margin: 0 0 0 auto;
+    width: 48%;
+    font-size: 15px;
+  }
+  .section-label {
+    margin: 13px 0 9px;
+  }
+  .launch {
+    position: fixed;
+    z-index: 4;
+    inset: auto 0 0;
+    padding: 10px 16px max(10px, env(safe-area-inset-bottom));
+  }
+  .launch button {
+    height: 44px;
+  }
+}
+@media (max-height: 540px) and (min-width: 621px) {
+  .hangar {
+    grid-template: 43px minmax(0, 1fr) / 266px minmax(0, 1fr);
+  }
+  .hangar-header button {
+    height: 29px;
+    font-size: 12px;
+  }
+  .hangar-header h1 {
+    font-size: 16px;
+    margin-right: auto;
+  }
+  .fleet h3,
+  .fleet small,
+  .setup-scroll h2,
+  .mission p {
+    display: none;
+  }
+  .mission {
+    margin: 0;
+    padding: 7px 10px;
+  }
+  .mission select {
+    margin: 3px 0 0;
+    font-size: 14px;
+  }
+  .device-card {
+    font-size: 12px;
+    padding: 7px;
+    gap: 5px;
+  }
+  .device-card small {
+    font-size: 10px;
+  }
+  .launch {
+    padding-block: 6px;
+  }
+  .launch button {
+    height: 35px;
+    font-size: 14px;
+  }
+  .fleet {
+    padding: 6px;
+  }
+  .fleet button {
+    padding-bottom: 5px;
+    font-size: 11px;
+  }
+  .stage-tag {
+    font-size: 8px;
+    padding: 4px 8px;
+    top: 6px;
+  }
+  .specs h2 {
+    font-size: 18px;
+  }
+  .specs span {
+    font-size: 8px;
+  }
+  .specs b {
+    font-size: 12px;
+    margin-top: 1px;
+  }
+}

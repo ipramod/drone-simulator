@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 620" preserveAspectRatio="none">
+  <defs>
+    <linearGradient id="sky" x2="0" y2="1">
+      <stop stop-color="#52788e"/><stop offset=".65" stop-color="#ffdfaf"/><stop offset="1" stop-color="#fff3d6"/>
+    </linearGradient>
+    <radialGradient id="light">
+      <stop stop-color="#fffef4"/><stop offset=".25" stop-color="#ffecbe" stop-opacity=".95"/><stop offset="1" stop-color="#ffc277" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="post">
+      <stop stop-color="#223141"/><stop offset=".2" stop-color="#455365"/><stop offset=".48" stop-color="#141c29"/><stop offset=".93" stop-color="#252e37"/><stop offset="1" stop-color="#e3ae70"/>
+    </linearGradient>
+    <linearGradient id="wall" x2="0" y2="1">
+      <stop stop-color="#101727"/><stop offset="1" stop-color="#354252"/>
+    </linearGradient>
+    <pattern id="siding" patternUnits="userSpaceOnUse" width="28" height="36">
+      <path fill="#0e1723" d="M0 0h9v36H0z"/><path stroke="#525867" d="M10 0v36"/>
+    </pattern>
+    <pattern id="truss" patternUnits="userSpaceOnUse" width="114" height="72">
+      <path d="M0 0 57 72 114 0M0 0h114M0 72h114" fill="none" stroke="#18222e" stroke-width="15"/>
+    </pattern>
+    <g id="bay">
+      <rect width="219" height="620" fill="url(#wall)"/>
+      <rect width="219" height="620" fill="url(#siding)" opacity=".45"/>
+      <rect x="184" width="83" height="620" fill="url(#post)"/>
+      <path d="M180 0 293 0 245 240H180Z" fill="#151e27"/>
+      <path d="M231 20H260L560 0 420 66 231 236Z" fill="#1b2431"/>
+      <path d="M8 146H170M8 374H170" stroke="#925326" stroke-width="12"/>
+      <path d="M8 146H170M8 374H170" stroke="#ffdb83" stroke-width="6"/>
+      <rect y="438" width="278" height="184" fill="#121e2a"/>
+      <path d="M0 452H292M0 494H242M0 539H242M0 586H242" stroke="#3f5260" stroke-width="6"/>
+      <rect x="31" y="327" width="89" height="101" fill="#414e58"/>
+      <rect x="39" y="339" width="75" height="77" fill="#182332"/>
+      <path d="M212 320v60m0 30v100" stroke="#ffa43e" stroke-width="8"/>
+      <path d="M218 282h54M218 254h54" stroke="#ffdea3" stroke-width="5"/>
+    </g>
+    <pattern id="pine" patternUnits="userSpaceOnUse" width="115" height="250">
+      <path d="M-8 250 10 166H4L18 111 32 167H26L45 250 63 135H56L81 44 100 126H93L116 250Z" fill="#304957"/>
+    </pattern>
+  </defs>
+  <rect width="1600" height="620" fill="url(#sky)"/>
+  <path d="M0 410 246 157 318 234 440 117 590 281 648 228 797 358 950 257 1007 289 1150 101 1226 191 1320 135 1600 350V620H0Z" fill="#8595a0"/>
+  <path d="M323 230 440 117 593 283 483 214 469 224 438 174 384 216 398 190ZM1013 284 1150 101 1231 196 1165 159 1156 194 1122 167 1117 205Z" fill="#fce7cf"/>
+  <path d="M0 199 393 353 518 222 660 383 795 320 923 404 1142 273 1187 300 1422 188 1600 200V620H0Z" fill="#647988"/>
+  <path d="M0 316 257 262 469 441 532 401 771 484 919 440 1031 469 1260 310 1338 376 1600 244V620H0Z" fill="#455f6e"/>
+  <path d="M0 350Q350 346 660 518L985 559Q1274 390 1600 326V620H0Z" fill="#324958"/>
+  <rect width="1600" height="190" y="430" fill="url(#pine)"/>
+  <path d="M0 610 317 550H1287L1600 601V620H0" fill="#929ba1"/>
+  <path d="M804 560 812 620M499 560 418 620M1115 560 1194 620" stroke="#ffe6b3" stroke-width="11"/>
+  <path d="M273 84H1351V544H273ZM273 228H1351M450 84V544M1140 84V544" stroke="#364656" stroke-width="12" opacity=".66" fill="none"/>
+  <rect width="1600" height="86" fill="url(#truss)"/>
+  <rect width="1600" y="78" height="21" fill="#212b39"/>
+  <use href="#bay"/><use href="#bay" transform="translate(1600) scale(-1 1)"/>
+  <ellipse cx="474" cy="303" rx="446" ry="400" fill="url(#light)" opacity=".82"/>
+  <path d="M571 32H1028" stroke="#ffe2af" stroke-width="12"/>
+</svg>

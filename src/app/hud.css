@@ -1,0 +1,464 @@
+.hud {
+  --bar: 54px;
+  --margin: clamp(10px, 1.2vw, 24px);
+  top: var(--bar);
+}
+.flight-header {
+  position: fixed;
+  height: var(--bar);
+  inset: 0 0 auto;
+  padding: 0 var(--margin);
+  background: #101924f7;
+  pointer-events: auto;
+}
+.flight-header button {
+  padding: 0 10px;
+}
+.flight-title {
+  display: grid;
+  margin-right: auto;
+  font-size: 14px;
+}
+.flight-title small {
+  font-size: 10px;
+  color: #a7bacd;
+  margin-bottom: 1px;
+}
+.cameras {
+  display: flex;
+  gap: 2px;
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  border-radius: 10px;
+  padding: 3px;
+  background: #080f19cc;
+}
+.cameras button {
+  border: none;
+  height: 30px;
+  border-radius: 7px;
+}
+.flight-header button[aria-pressed="true"],
+.flight-header .pause-button {
+  color: #171d22;
+  background: var(--gold);
+}
+.flight-header kbd,
+.flight-tools kbd {
+  color: inherit;
+  font-size: 10px;
+  min-width: 15px;
+  height: 16px;
+  border-color: currentColor;
+  opacity: 0.72;
+  padding: 0 2px;
+}
+.flight-status,
+.flight-status span,
+.flight-tools,
+.telemetry {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.flight-status,
+.flight-tools {
+  position: absolute;
+  left: 0;
+}
+.flight-status,
+.flight-tools button {
+  font-size: 13px;
+  height: 38px;
+  font-weight: 600;
+  padding: 0 13px;
+  border-radius: 10px;
+}
+.flight-status > i {
+  background: #69efae;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+}
+.flight-status > i.low {
+  background: #ff8052;
+}
+.flight-status span {
+  padding-left: 12px;
+  margin-left: 3px;
+  border-left: 1px solid var(--line);
+}
+.flight-tools {
+  top: 47px;
+}
+.flight-tools button {
+  font-size: 12px;
+  height: 33px;
+  padding: 0 10px;
+  gap: 6px;
+}
+.flight-tools svg {
+  color: var(--gold);
+}
+.destination {
+  top: 0;
+}
+.minimap {
+  width: clamp(146px, 15vw, 254px);
+  height: clamp(126px, 13vw, 215px);
+}
+.telemetry {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: 0;
+  padding: 13px 6px;
+  gap: 0;
+  white-space: nowrap;
+}
+.telemetry > div {
+  padding: 0 clamp(10px, 1.7vw, 28px);
+}
+.telemetry > div + div {
+  border-left: 1px solid var(--line);
+}
+.telemetry span {
+  display: block;
+  color: #b8c8d6;
+  font-size: 10px;
+  margin-bottom: 5px;
+}
+.telemetry b {
+  color: white;
+  font-size: 17px;
+  font-weight: 650;
+}
+.telemetry small {
+  font-size: 12px;
+  color: #c2cfde;
+  margin-left: 3px;
+}
+.telemetry > div:first-child b,
+.telemetry > div:nth-child(4) b {
+  color: var(--gold);
+}
+.hud:has(.touch) .dock {
+  bottom: 96px;
+}
+@media (max-width: 1370px) {
+  .flight-sticks {
+    bottom: 82px;
+  }
+}
+@media (max-width: 890px), (max-height: 530px) {
+  .axis-keys {
+    display: none;
+  }
+  .stick-legend:has(.axis-keys) {
+    width: auto;
+  }
+  .stick-group.glass {
+    padding: 9px;
+    gap: 7px;
+  }
+}
+@media (max-width: 740px) and (min-height: 531px) {
+  .stick-group {
+    flex-direction: column-reverse;
+  }
+  .flight-sticks {
+    bottom: 74px;
+  }
+  .flight-sticks .stick-name {
+    display: none;
+  }
+  .flight-sticks .axis-hint {
+    margin-top: 2px;
+    font-size: 12px;
+  }
+  .flight-sticks .stick-legend {
+    min-width: 102px;
+  }
+  .flight-sticks .axis-hint small {
+    font-size: 10px;
+  }
+  .touch .stick-dial {
+    width: clamp(86px, 25vw, 118px);
+  }
+}
+@media (max-width: 495px) and (min-height: 531px) {
+  .flight-sticks {
+    bottom: 124px;
+  }
+  .hud:has(.flight-sticks) .notice {
+    position: absolute;
+    bottom: 205px;
+  }
+}
+@media (max-width: 1140px) {
+  .flight-header {
+    gap: 6px;
+  }
+  .flight-header button {
+    padding: 0 8px;
+  }
+  .flight-header kbd {
+    display: none;
+  }
+}
+@media (max-width: 870px) {
+  .flight-header .fullscreen,
+  .flight-header .pause-button span,
+  .flight-tools button span {
+    display: none;
+  }
+  .flight-header button {
+    font-size: 12px;
+  }
+  .flight-tools button {
+    padding: 0 9px;
+  }
+  .telemetry > div {
+    padding-inline: 11px;
+  }
+}
+@media (max-width: 710px) {
+  .hud {
+    --bar: 48px;
+  }
+  .flight-header button {
+    height: 29px;
+  }
+  .flight-title {
+    font-size: 12px;
+  }
+  .flight-title small {
+    font-size: 9px;
+    letter-spacing: 1px;
+  }
+  .cameras {
+    top: calc(100% + 8px);
+    background: #101b28e8;
+  }
+  .flight-tools {
+    top: 86px;
+  }
+  .flight-status,
+  .minimap {
+    top: 42px;
+  }
+  .flight-status {
+    height: 33px;
+    font-size: 12px;
+    padding: 0 9px;
+  }
+  .minimap {
+    width: 102px;
+    height: 95px;
+    border-radius: 12px;
+  }
+  .north,
+  .expand {
+    top: 6px;
+    height: 19px;
+    width: 19px;
+    font-size: 10px;
+  }
+  .north {
+    left: 6px;
+  }
+  .expand {
+    right: 6px;
+  }
+  .destination {
+    top: 147px;
+    font-size: 12px;
+  }
+  .telemetry {
+    padding: 10px 0;
+  }
+  .telemetry span {
+    font-size: 9px;
+    letter-spacing: 0.5px;
+  }
+  .telemetry b {
+    font-size: 14px;
+  }
+  .telemetry small {
+    font-size: 10px;
+    margin-left: 1px;
+  }
+  .telemetry > div {
+    padding-inline: 10px;
+  }
+  .telemetry > div:nth-child(3),
+  .telemetry > div:nth-child(6) {
+    display: none;
+  }
+  .dock,
+  .hud:has(.touch) .dock {
+    bottom: 70px;
+  }
+  .hud:has(.touch) .notice {
+    position: absolute;
+    bottom: 205px;
+  }
+  .action kbd {
+    display: none;
+  }
+}
+@media (max-width: 400px) {
+  .flight-header button {
+    padding-inline: 6px;
+  }
+  .flight-header {
+    gap: 3px;
+  }
+  .telemetry > div {
+    padding-inline: 7px;
+  }
+  .telemetry > div:nth-child(5) {
+    display: none;
+  }
+  .hud:has(.touch) .notice {
+    bottom: 205px;
+  }
+}
+@media (max-height: 530px) {
+  .hud {
+    --bar: 40px;
+  }
+  .flight-header button {
+    height: 28px;
+  }
+  .flight-status {
+    height: 30px;
+  }
+  .flight-tools {
+    top: 37px;
+    gap: 5px;
+  }
+  .flight-tools button {
+    height: 28px;
+  }
+  .flight-tools span,
+  .flight-tools kbd {
+    display: none;
+  }
+  .minimap {
+    width: 103px;
+    height: 83px;
+  }
+  .telemetry {
+    padding: 7px 1px;
+  }
+  .telemetry span {
+    font-size: 9px;
+    margin-bottom: 2px;
+  }
+  .telemetry b {
+    font-size: 13px;
+  }
+  .telemetry > div {
+    padding-inline: 8px;
+  }
+  .flight-sticks {
+    bottom: 2px;
+  }
+  .flight-sticks .stick-name,
+  .flight-sticks small {
+    display: none;
+  }
+  .flight-sticks .stick-legend {
+    min-width: 74px;
+  }
+  .flight-sticks .axis-hint {
+    margin: 3px 0;
+    font-size: 12px;
+  }
+  .flight-sticks:not(.touch) .stick-dial {
+    width: 56px;
+  }
+  .touch .stick-dial {
+    width: 82px;
+  }
+  .hud:has(.flight-sticks) .telemetry > div:nth-child(3),
+  .hud:has(.flight-sticks) .telemetry > div:nth-child(6) {
+    display: none;
+  }
+  .dock,
+  .hud:has(.touch) .dock {
+    gap: 7px;
+    bottom: 52px;
+  }
+  .action,
+  .action.flying {
+    height: 33px;
+    padding-inline: 12px;
+    font-size: 13px;
+  }
+  .notice {
+    font-size: 12px;
+    padding: 5px 9px;
+  }
+}
+@media (max-height: 530px) and (max-width: 810px) {
+  .flight-sticks .stick-group {
+    flex-direction: column-reverse;
+    gap: 2px;
+  }
+}
+@media (max-height: 530px) and (max-width: 710px) {
+  .stick-group {
+    flex-direction: column-reverse;
+  }
+  .stick-group.glass {
+    padding: 6px;
+    gap: 2px;
+  }
+  .flight-title,
+  .flight-header .fullscreen {
+    display: none;
+  }
+  .flight-header {
+    justify-content: flex-end;
+  }
+  .cameras {
+    top: auto;
+    left: var(--margin);
+    transform: none;
+  }
+  .cameras button {
+    padding-inline: 5px;
+    font-size: 11px;
+  }
+  .minimap,
+  .flight-status,
+  .destination {
+    top: 0;
+  }
+  .hud:has(.touch) .notice {
+    position: static;
+  }
+}
+@media (max-height: 530px) and (max-width: 470px) {
+  .cameras {
+    top: 100%;
+    left: 50%;
+    transform: translateX(-50%);
+  }
+  .minimap,
+  .flight-status {
+    top: 33px;
+  }
+  .flight-tools {
+    top: 72px;
+  }
+  .destination {
+    top: 120px;
+  }
+  .flight-sticks {
+    bottom: 47px;
+  }
+}

@@ -1,0 +1,32 @@
+{
+  "name": "drone-simulator",
+  "type": "module",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev --webpack",
+    "build": "next build --webpack",
+    "start": "next start",
+    "typecheck": "tsc --noEmit",
+    "test": "node --experimental-strip-types --experimental-test-isolation=none --test \"tests/*.test.ts\"",
+    "train": "node --experimental-strip-types scripts/train.ts",
+    "format": "prettier --write src scripts tests next.config.mjs package.json tsconfig.json README.md .github/workflows",
+    "format:check": "prettier --check src scripts tests next.config.mjs package.json tsconfig.json README.md .github/workflows",
+    "check": "npm run format:check && npm run typecheck && npm test"
+  },
+  "dependencies": {
+    "next": "16.3.3",
+    "react": "19.2.8",
+    "react-dom": "19.2.8"
+  },
+  "devDependencies": {
+    "@types/node": "24.9.2",
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0",
+    "typescript": "5.9.3",
+    "prettier": "3.9.9"
+  }
+}
