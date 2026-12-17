@@ -1,5 +1,6 @@
 /** @type {import("next").NextConfig} */
 const config = {
+  agentRules: false,
   devIndicators: false,
   poweredByHeader: false,
   // Keep builds within the CPU and process limits of small development environments.
