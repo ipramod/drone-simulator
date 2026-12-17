@@ -346,7 +346,7 @@ export default function Simulator() {
                     <h2>3D view unavailable</h2>
                     <p>Enable WebGL 2 and hardware acceleration, then reload the page.</p>
                     <button className="action" onClick={back}>
-                      Back to hangar
+                      Back to Home
                     </button>
                   </>
                 ) : (
@@ -452,7 +452,7 @@ export default function Simulator() {
                 Controller setup
               </button>
               <button className="home" onClick={back}>
-                Back to hangar
+                Back to Home
               </button>
             </>
           )}
