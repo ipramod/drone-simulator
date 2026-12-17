@@ -160,16 +160,21 @@ function trackVelocity(f: Flight, vx: number, vz: number, acceleration: number, 
   const dx = vx - f.vx;
   const dz = vz - f.vz;
   const change = Math.hypot(dx, dz);
-  const gain = change > 0 && dt > 0 ? Math.min(1 / dt, acceleration / change) : 0;
+  // Ease into the requested speed so small stick corrections don't command full thrust.
+  const response = dt > 0 ? (1 - Math.exp(-7 * dt)) / dt : 0;
+  const gain = change > 0 ? Math.min(response, acceleration / change) : 0;
   const ax = dx * gain + (f.vx - wind) * 0.15;
   const az = dz * gain + f.vz * 0.15;
   f.vx += dx * gain * dt;
   f.vz += dz * gain * dt;
   const c = Math.cos(f.yaw);
   const s = Math.sin(f.yaw);
-  const response = 1 - Math.exp(-8 * dt);
-  f.pitch += (Math.atan2(az * c - ax * s, 9.81) - f.pitch) * response;
-  f.roll += (Math.atan2(-ax * c - az * s, 9.81) - f.roll) * response;
+  // Position Hold models velocity directly. Limit the visible lean as a pair on diagonals.
+  const maxLean = (f.brake ? 32 : 22) * Math.PI / 180;
+  const vertical = Math.max(9.81, Math.hypot(ax, az) / Math.tan(maxLean));
+  const level = 1 - Math.exp(-(f.brake ? 8 : 5) * dt);
+  f.pitch += (Math.atan2(az * c - ax * s, vertical) - f.pitch) * level;
+  f.roll += (Math.atan2(-ax * c - az * s, vertical) - f.roll) * level;
 }
 
 // Bits follow the mesh order: front left, front right, rear left, rear right.
@@ -307,7 +312,7 @@ function advanceFlight(
       trackVelocity(f, targetX, targetZ, acceleration, wind, dt);
     } else if (flying) {
       // Altitude Hold levels the body but does not brake against ground speed.
-      const level = 1 - Math.exp(-7 * dt);
+      const level = 1 - Math.exp(-5 * dt);
       f.pitch += (Math.atan2(-forward * speed * 0.7, 9.81) - f.pitch) * level;
       f.roll += (Math.atan2(-right * speed * 0.7, 9.81) - f.roll) * level;
       const ahead = -9.81 * Math.tan(clamp(f.pitch, -0.9, 0.9));

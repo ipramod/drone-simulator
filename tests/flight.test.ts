@@ -49,6 +49,30 @@ test("takeoff, braking into hover, battery use and manual landing", () => {
   assert.ok(f.distance > 8);
 });
 
+test("Position Hold banks gently in each direction and levels out on release", () => {
+  for (const key of ["KeyW", "KeyS", "KeyA", "KeyD"]) {
+    const s = session();
+    s.hit = () => false;
+    const f = s.flight;
+    Object.assign(f, { mode: "flying", y: 5 });
+    run(s, 0.8, key);
+    const lean = Math.hypot(f.pitch, f.roll);
+    assert.ok(lean > 0.1 && lean < 0.4);
+    assert.equal(f.y, 5);
+    run(s, 2);
+    assert.ok(f.hovering && Math.hypot(f.pitch, f.roll) < 0.02);
+    assert.equal(f.y, 5);
+  }
+});
+
+test("small stick corrections use less acceleration than a full deflection", () => {
+  const s = session();
+  Object.assign(s.flight, { mode: "flying", y: 5 });
+  s.pad.roll = 0.03;
+  run(s, 1 / 60);
+  assert.ok(s.flight.vx > 0 && s.flight.vx < 0.05);
+});
+
 test("position hold corrects drift and lets the pilot turn or climb in place", () => {
   const s = session();
   const f = s.flight;

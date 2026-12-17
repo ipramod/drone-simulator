@@ -1,4 +1,6 @@
 const paths = {
+  sound: <path d="M3 9h4l5-4v14l-5-4H3z M16 9a4 4 0 0 1 0 6 M19 6a8 8 0 0 1 0 12" />,
+  muted: <path d="M3 9h4l5-4v14l-5-4H3z M16 9l6 6m0-6-6 6" />,
   hold: (
     <>
       <circle cx="12" cy="12" r="7" />

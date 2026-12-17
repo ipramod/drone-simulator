@@ -180,13 +180,14 @@ type Props = {
   setup: Setup;
   change: (next: Setup) => void;
   controller: Controller;
-  open: (name: "controls" | "controller") => void;
+  open: (name: "controls" | "controller" | "sound") => void;
+  muted: boolean;
   start: () => void;
   fullscreen: () => void;
   full: boolean;
 };
 
-export function Hangar({ setup, change, controller, open, start, fullscreen, full }: Props) {
+export function Hangar({ setup, change, controller, open, start, fullscreen, full, muted }: Props) {
   const { craft, mode } = setup;
   const { active, devices, issue } = controller;
   const device = active ?? devices[0];
@@ -197,6 +198,9 @@ export function Hangar({ setup, change, controller, open, start, fullscreen, ful
           <Icon name="drone" size={28} />
           Drone Simulator
         </h1>
+        <button onClick={() => open("sound")} aria-label="Sound settings" title="Sound settings">
+          <Icon name={muted ? "muted" : "sound"} />
+        </button>
         <button onClick={() => open("controls")} aria-label="Controls">
           <Icon name="keys" />
           <span>Controls</span>

@@ -1,9 +1,10 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { checkBoxes, launchThreshold } from "../sim/flight";
+import { checkBoxes, launchThreshold, tick } from "../sim/flight";
 import { resolution } from "./shadowMap";
-import { createScene, frame, type ViewProps } from "./scene";
+import { createCamera } from "./camera";
+import { createScene, type ViewProps } from "./scene";
 import { vertex, fragment } from "./shaders";
 
 export default function FlightView({ session, onReady, onError }: ViewProps) {
@@ -98,6 +99,7 @@ function startRenderer(gl: WebGL2RenderingContext, canvas: HTMLCanvasElement, se
   gl.enable(gl.DEPTH_TEST);
   gl.depthFunc(gl.LEQUAL);
   session.hit = checkBoxes(scene.obstacles);
+  const camera = createCamera();
   let last = performance.now(),
     handle = 0;
   let lastFlight: typeof session.flight | null = null;
@@ -126,7 +128,9 @@ function startRenderer(gl: WebGL2RenderingContext, canvas: HTMLCanvasElement, se
       last = now;
       return;
     }
-    const state = frame(session, width / h, (now - last) / 1000);
+    const delta = (now - last) / 1000;
+    tick(session, delta);
+    const state = camera(session, width / h, delta);
     const f = session.flight;
     lastFlight = f.mode === "parked" || f.crash?.settled ? f : null;
     lastCamera = session.camera + session.time + session.weather;

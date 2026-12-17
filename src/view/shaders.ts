@@ -68,7 +68,7 @@ void main(){
   ray=p-eye;
   vec3 v=ray;
   v.xz=turn(-environment.x)*v.xz;
-  if(view.w>.5){
+  if(view.w>1.5){
     v.zy=turn(attitude.y)*v.zy;
     v.xy=turn(-attitude.z)*v.xy;
   }

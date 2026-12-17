@@ -44,7 +44,8 @@ type Props = {
   controller: Controller;
   camera: Camera;
   chooseCamera: (camera: Camera) => void;
-  show: (panel: "pause" | "map" | "controller" | "controls" | "pilot" | "conditions") => void;
+  show: (panel: "pause" | "map" | "controller" | "controls" | "pilot" | "conditions" | "sound") => void;
+  muted: boolean;
   full: boolean;
   fullscreen: () => void;
   guide: boolean;
@@ -82,6 +83,7 @@ export function FlightHud({
   camera,
   chooseCamera,
   show,
+  muted,
   full,
   fullscreen,
   guide,
@@ -139,6 +141,9 @@ export function FlightHud({
             </button>
           ))}
         </div>
+        <button aria-label="Sound settings" title="Sound settings" onClick={() => show("sound")}>
+          <Icon name={muted ? "muted" : "sound"} />
+        </button>
         <button aria-label="Conditions" title="Conditions" onClick={() => show("conditions")}>
           <Icon name={session.time === "Night" ? "moon" : "sun"} />
         </button>

@@ -7,6 +7,7 @@ import { release, returnHome, startCourse, type Pilot } from "../sim/navigation"
 import { locations } from "../sim/locations";
 import { cameras, type Camera } from "../sim/aircraft";
 import { Icon } from "./Icon";
+import { SoundPanel, useSound } from "./SoundPanel";
 import { FlightPanel } from "./FlightPanel";
 import { useController } from "./useController";
 import { ControllerPanel } from "./ControllerPanel";
@@ -15,6 +16,7 @@ import { Hangar, Conditions, ControlModeSelect, defaultSetup, type Setup } from 
 
 const FlightView = dynamic(() => import("../view/FlightView"), { ssr: false });
 const titles = {
+  sound: "Sound settings",
   controls: "Flight controls",
   controller: "Controller setup",
   pause: "Flight paused",
@@ -51,6 +53,11 @@ export default function Simulator() {
   const [full, setFull] = useState(false);
   const [loaded, setLoaded] = useState(false);
   const [failed, setFailed] = useState(false);
+  const sound = useSound(
+    inHangar ? "hangar" : loaded && !failed && !panel ? "flight" : "quiet",
+    stats,
+    setup.craft.speed,
+  );
   const [message, setMessage] = useState("");
   const dialog = useRef<HTMLDialogElement>(null);
   const ready = useCallback(() => setLoaded(true), []);
@@ -301,6 +308,7 @@ export default function Simulator() {
           change={configure}
           controller={controller}
           open={show}
+          muted={sound.settings.muted}
           start={start}
           fullscreen={fullscreen}
           full={full}
@@ -318,6 +326,7 @@ export default function Simulator() {
               camera={camera}
               chooseCamera={chooseCamera}
               show={show}
+              muted={sound.settings.muted}
               full={full}
               fullscreen={fullscreen}
               guide={guide}
@@ -372,6 +381,7 @@ export default function Simulator() {
               <Icon name="close" />
             </button>
           </div>
+          {panel === "sound" && <SoundPanel {...sound} />}
           {panel === "controls" && (
             <>
               <ControlModeSelect setup={setup} change={configure} />

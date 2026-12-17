@@ -89,7 +89,9 @@ for (const city of Object.keys(locations) as LocationId[]) {
       Object.assign(s.flight, { mode: "flying", y: 3 });
       s.keys.add("KeyD");
       for (let i = 0; i < 600; i++) tick(s, 1 / 60);
-      assert.equal(s.flight.warning, "Room wall");
+      assert.equal(s.flight.mode, "crashed");
+      assert.ok(telemetry(s.flight).impactSpeed > 0);
+      assert.ok(s.flight.crash?.brokenArms);
       assert.ok(s.flight.x <= room.halfSize - radius);
       assert.ok(hit(0, 1, -7.5) && !hit(0, 3, -7.5));
       return;

@@ -2,11 +2,11 @@
 
 Drone Simulator is a browser-based practice space for flying a quadcopter. You can fly with a keyboard, the on-screen sticks, a gamepad or a compatible USB radio. All flights are virtual. The simulator sends no commands to physical drones.
 
-## Why we built it
+## Why this project exists
 
 When a drone turns to face you, its left is your right. That small change makes a simple trip back to the landing pad surprisingly tricky.
 
-We built this simulator so you can practise that turn, miss the pad and try again without risking a real drone. The flight guide shows what each stick does as you move it. Once you can fly a circuit, try the checkpoint course and compare your time, distance and battery use with the autopilot.
+You can practise that turn in the simulator without risking a real drone. If you miss the pad, reset the flight and try again. The flight guide shows what each stick does as you move it. Once you can fly a circuit, try the checkpoint course and compare your time, distance and battery use with the autopilot.
 
 ## Requirements
 
@@ -77,6 +77,12 @@ Hold interrupts autopilot, return home or a powered landing. You can still choos
 - **Esc** pauses or resumes the flight.
 - **H** starts the return home. **R** resets the drone on the pad.
 
+### Camera views
+
+**FPV (2)** shows the view through the front lens. In **Position Hold** and **Altitude Hold**, the camera keeps the horizon level as the drone leans and brakes. In **Manual (Acro)**, the camera tilts with the drone. Use **Q** or **E** to turn. **A** and **D** slide the drone sideways while the nose keeps pointing ahead.
+
+**Chase (1)** stays behind the nose. **Follow (4)** tracks the direction of travel, then turns with the drone when you hover. **Ground (3)** watches from beside the landing pad. **Top (5)** looks straight down with north at the top.
+
 ### Collisions and recovery
 
 Flying straight into a wall can break the rotors even at low speed. The motors cut out and the drone falls. Press **R**, select **Reset flight** or use your controller's takeoff button to return to the pad.
@@ -117,6 +123,14 @@ Connect your gamepad to your computer over USB or Bluetooth. Click inside the si
 
 If the controls differ, open **Set up** in the hangar. Check the stick preview and use **Buttons and switches** to change the bindings. You can also fly with the keyboard or on-screen sticks.
 
+## Sound
+
+Click anywhere in the simulator or press a key to enable audio. If you fly with a gamepad or USB radio, do this once after opening the page.
+
+Use the speaker button in the hangar or during a flight to adjust **Flight sounds** and **Hangar music** separately. **Mute all sounds** keeps both volume settings. The browser remembers your choices between visits.
+
+The motors change pitch as you climb or descend, and wind noise increases with speed. At 15% battery, a pair of beeps repeats every eight seconds. A crash cuts the motors and plays the impact and rotor sounds once.
+
 ## Run a production build
 
 After installing the dependencies, stop the development server and run the following commands from the project folder.
@@ -131,6 +145,7 @@ The production server also uses [http://localhost:3000](http://localhost:3000) b
 ## Working on the code
 
 - `src/app` contains the hangar, controller setup and flight instruments.
+- `src/audio` mixes the live motor, wind and battery sounds with the original WAV clips in `public/audio`. Run `npm run audio` to regenerate the clips after editing `scripts/render-audio.ts`.
 - `src/sim` handles movement, collisions, navigation and battery use.
 - `src/view` builds the scenery, draws the aircraft and renders the flight with WebGL 2.
 - `tests` covers flight behaviour, controller input and the three environments.
